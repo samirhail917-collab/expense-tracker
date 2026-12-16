@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Tracker</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#0b241e,#101736);color:#fff;padding:34px 18px}
+.card{max-width:680px;margin:auto;background:#ffffff12;border:1px solid #ffffff2c;border-radius:26px;padding:30px;box-shadow:0 24px 60px #0008}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.box{background:#ffffff10;border-radius:16px;padding:16px}.box b{display:block;font-size:1.45rem;margin-top:4px}
+.green{color:#2ee6a8}.red{color:#ff8a8a}form{display:grid;grid-template-columns:1fr 130px 150px 140px auto;gap:9px}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}}
+input,select{padding:13px;border-radius:12px;border:1px solid #ffffff36;background:#0d1226;color:#fff;font-size:1rem;min-width:0}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;background:#00d4a0}
+ul{list-style:none;padding:0}li{display:flex;align-items:center;gap:12px;background:#ffffff10;border-radius:14px;padding:13px 15px;margin:9px 0}
+li .name{flex:1;word-break:break-word}.cat{opacity:.7;font-size:.88rem}.del{background:#ff525233;color:#ff9a9a;padding:7px 11px}
+</style></head><body><main class="card"><h1>💰 Expense Tracker</h1>
+<div class="totals"><div class="box">Balance<b id="balance">0.00</b></div>
+<div class="box">Income<b class="green" id="income">0.00</b></div>
+<div class="box">Expenses<b class="red" id="expense">0.00</b></div></div>
+<form id="form"><input id="name" placeholder="Description" required>
+<input id="amount" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+<select id="type"><option value="expense">Expense</option><option value="income">Income</option></select>
+<select id="category"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Salary</option><option>Fun</option><option>Other</option></select>
+<button>Add</button></form><ul id="list"></ul>
+<p>Saved automatically in your browser. Open source MIT.</p></main>
+<script>
+let items=[];try{items=JSON.parse(localStorage.getItem('expense-items'))||[]}catch(e){}
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){localStorage.setItem('expense-items',JSON.stringify(items))}
+function render(){const list=$('list');list.innerHTML='';let inc=0,exp=0;
+ if(!items.length)list.innerHTML='<li>No transactions yet.</li>';
+ items.forEach(it=>{if(it.type==='income')inc+=it.amount;else exp+=it.amount;
+  const li=document.createElement('li');const n=document.createElement('span');n.className='name';
+  n.textContent=it.name;const c=document.createElement('span');c.className='cat';c.textContent=it.category;
+  const a=document.createElement('b');a.className=it.type==='income'?'green':'red';
+  a.textContent=(it.type==='income'?'+':'-')+fmt(it.amount);
+  const d=document.createElement('button');d.className='del';d.textContent='Delete';
+  d.onclick=()=>{items=items.filter(x=>x!==it);save();render()};li.append(n,c,a,d);list.append(li)});
+ $('income').textContent=fmt(inc);$('expense').textContent=fmt(exp);$('balance').textContent=fmt(inc-exp)}
+$('form').onsubmit=e=>{e.preventDefault();const amount=parseFloat($('amount').value);
+ if(!$('name').value.trim()||!(amount>0))return;
+ items.unshift({name:$('name').value.trim(),amount,type:$('type').value,category:$('category').value});
+ $('name').value='';$('amount').value='';save();render()};
+render();
+</script></body></html>
